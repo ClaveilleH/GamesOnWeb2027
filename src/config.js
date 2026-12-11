@@ -98,7 +98,7 @@ export function characterByKey(key) {
 // URL des maps glTF/GLB par clé (docs/MAPS.md). Une map demandée par `?map=<clé>` ou `?map=<url>`
 // remplace le terrain, les démos de portails et les décors `PROPS`. Sans map ou en cas d'échec,
 // le jeu charge le terrain d'entraînement.
-export const MAPS = Object.freeze({ arcade: "/models/maps/arcade.glb" });
+export const MAPS = Object.freeze({ arcade: "/models/maps/arcade.glb", diorama: "/models/maps/diorama.glb" });
 
 // Décors fixes chargés depuis des fichiers glTF/GLB/OBJ déposés dans `public/models/`
 // (voir `src/world/props.js`). Un fichier absent ou illisible est ignoré sans empêcher

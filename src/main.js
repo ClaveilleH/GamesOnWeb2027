@@ -21,6 +21,7 @@ import { createHud } from "./ui/hud.js";
 import { createMenu } from "./ui/menu.js";
 import { createPlatform } from "./platform/browser.js";
 import { createSlowFrameMonitor, graphicsHelp, hasMajorPerformanceCaveat, isSoftwareRenderer } from "./platform/graphics.js";
+import { applyDioramaAmbience } from "./world/dioramaAmbience.js";
 import { createLighting, skyPalette } from "./world/lighting.js";
 import { loadMap } from "./world/map.js";
 import { createPortalDemos } from "./world/portalDemos.js";
@@ -138,7 +139,8 @@ async function start() {
     scene.physicsEnabled = false;
     const physics = scene.getPhysicsEngine();
     const plugin = physics.getPhysicsPlugin();
-    const { shadows } = createLighting(scene);
+    const lighting = createLighting(scene);
+    const { shadows } = lighting;
 
     const mapKey = new URLSearchParams(location.search).get("map") ?? "";
     const buildMap = PROCEDURAL_MAPS[mapKey] ?? null;
@@ -185,6 +187,8 @@ async function start() {
     const firstPersonFit = measureFirstPerson(visual.root, bones, character.firstPerson);
     const propCasters = props.flatMap((prop) => prop.casters);
     for (const mesh of [...casters, ...demos.casters, ...propCasters, ...bones]) shadows.addShadowCaster(mesh, false);
+    // La map `diorama` a ses propres matériaux et lumières ; les autres gardent le rendu par défaut.
+    if (map && mapKey === "diorama") applyDioramaAmbience(scene, { ...lighting, meshes: map.casters });
     const playerTraveler = {
       name: "joueur", center: player.center,
       applyWarp(warp) {

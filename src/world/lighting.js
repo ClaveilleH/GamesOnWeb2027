@@ -37,5 +37,5 @@ export function createLighting(scene) {
   shadows.bias = 0.00015;
   shadows.normalBias = 0.006;
   shadows.setDarkness(0.2);
-  return { sun, shadows };
+  return { ambient, sun, shadows };
 }

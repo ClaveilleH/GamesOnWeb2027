@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "test": "playwright test",
-    "maps": "node maps/arcade/build.mjs"
+    "maps": "node maps/arcade/build.mjs && node maps/diorama/build.mjs"
   },
   "engines": {
     "node": "^20.19.0 || >=22.12.0"
