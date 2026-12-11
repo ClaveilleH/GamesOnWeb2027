@@ -1,6 +1,6 @@
 # Méthode de modélisation des maps
 
-Méthode décidée le 11 décembre 2026, à reprendre au début de chaque session sur les maps. Le style visé est « Diorama Craie », une maquette en carton mat (palette et budget plus bas). Les conventions techniques des maps glTF sont dans `docs/MAPS.md`, les salles de test de rendu dans `docs/DIRECTION_ARTISTIQUE.md`.
+Méthode décidée le 11 décembre 2026, à reprendre au début de chaque session sur les maps. Le style visé est « Diorama Craie », une maquette en carton mat, décrit en entier dans `docs/maping/STYLE.md`. Les conventions techniques des maps glTF sont dans `docs/MAPS.md`, les salles de test de rendu dans `docs/DIRECTION_ARTISTIQUE.md`.
 
 ## Principe
 

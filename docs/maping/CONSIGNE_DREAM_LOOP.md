@@ -2,7 +2,7 @@
 
 Cette consigne adapte la compétence `.claude/skills/dream-loop/` au jeu. **Elle prime sur les fichiers de la compétence** quand ils se contredisent, en particulier sur `references/*/assets-3d.md` et `references/fal.md`. Ne pas modifier la compétence elle-même : elle reste une copie de l'original, mise à jour d'un bloc.
 
-À lire avant : `docs/maping/METHODE.md` (méthode et budget), `docs/MAPS.md` (conventions des maps), `.claude/skills/glb/SKILL.md` (contrôles d'un .glb).
+À lire avant : `docs/maping/METHODE.md` (méthode et budget), `docs/maping/STYLE.md` (style « Diorama Craie » et images de référence), `docs/MAPS.md` (conventions des maps), `.claude/skills/glb/SKILL.md` (contrôles d'un .glb).
 
 ## Ce qui change par rapport à la compétence
 
@@ -18,7 +18,7 @@ Cette consigne adapte la compétence `.claude/skills/dream-loop/` au jeu. **Elle
 ## Déroulé
 
 - **Mode Plus**, 3 tours, puis s'arrêter et demander l'avis de l'utilisateur avant d'en faire d'autres.
-- L'orchestrateur ne modèle pas lui-même. Chaque sous-agent reçoit : l'image cible, la dernière capture, la demande de l'utilisateur, et les chemins absolus de cette consigne, de `METHODE.md`, de `MAPS.md` et de la compétence `glb`. Il ne doit pas utiliser dream-loop lui-même.
+- L'orchestrateur ne modèle pas lui-même. Chaque sous-agent reçoit : l'image cible, la dernière capture, la demande de l'utilisateur, et les chemins absolus de cette consigne, de `METHODE.md`, de `STYLE.md`, de `MAPS.md` et de la compétence `glb`. Il ne doit pas utiliser dream-loop lui-même.
 - Après chaque tour, l'orchestrateur vérifie que le jeu se charge, fait les contrôles ci-dessous et corrige les erreurs (orientation, échelle, collisions), sans retoucher l'apparence.
 - Tenir un journal dans `.dream-loop/journal.md` : heure de début et de fin de chaque tour, écarts relevés par le critique, mesures du budget. Il sert à juger le coût de la méthode.
 - `.dream-loop/` est ignoré par git. Travailler sur une branche partie de `dev`. Ne commiter que sur demande.
