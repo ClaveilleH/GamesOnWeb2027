@@ -1,10 +1,10 @@
 name: Site
-# Tests sur main, dev et les PR vers ces branches ; seule main est publiée.
+# Tests sur main et les PR vers main (pas de CI sur dev) ; seule main est publiée.
 on:
   push:
-    branches: [main, dev]
+    branches: [main]
   pull_request:
-    branches: [main, dev]
+    branches: [main]
 
 permissions:
   contents: read
