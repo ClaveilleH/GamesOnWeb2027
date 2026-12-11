@@ -18,6 +18,10 @@ const controls = (page, value) => page.evaluate((value) => window.gowDev.setCont
 
 test.setTimeout(process.env.CI ? 120_000 : 60_000);
 
+// Attente d'une marche, en temps réel. Le jeu plafonne le temps accumulé par image : sur le runner de la CI,
+// qui rend en logiciel, il tourne au ralenti et le joueur met bien plus longtemps à arriver.
+const walk = (seconds) => ({ timeout: (process.env.CI ? 4 : 1) * seconds * 1000 });
+
 test("la carte casse-tête se charge au parvis, aiguillage sur la cellule", async ({ page }) => {
   await startPuzzle(page);
   const { x, z } = await player(page);
@@ -32,7 +36,7 @@ test("salle 1 : une caisse sur la plaque ouvre la porte", async ({ page }) => {
   await expect.poll(() => puzzle(page)).toMatchObject({ doors: [true] });
   await teleport(page, { x: 0, y: 0.05, z: -18 });
   await controls(page, { forward: 1 });
-  await expect.poll(async () => (await player(page)).z, { timeout: 10_000 }).toBeGreaterThan(-14);
+  await expect.poll(async () => (await player(page)).z, walk(10)).toBeGreaterThan(-14);
   await controls(page, null);
   expect((await puzzle(page)).room).toBe(2);
 });
@@ -41,7 +45,7 @@ test("salle 2 : la petite caisse poussée dans g ressort de G à l’échelle 1"
   await startPuzzle(page);
   await teleport(page, { x: 4, y: 0.05, z: -14 });
   await controls(page, { forward: 1 });
-  await expect.poll(async () => (await crate(page, "caisse de la salle 2")).scale, { timeout: 10_000 }).toBe(1);
+  await expect.poll(async () => (await crate(page, "caisse de la salle 2")).scale, walk(10)).toBe(1);
   await controls(page, null);
   const { x, z } = await crate(page, "caisse de la salle 2");
   expect(x).toBeCloseTo(-4, 0);
@@ -57,7 +61,7 @@ test("salle 3 : la plaque aiguille E3 vers la tour, puis l’arrivée termine la
   await expect.poll(() => puzzle(page)).toMatchObject({ switchTarget: "Y" });
   await teleport(page, { x: -4, y: 0.05, z: 6 });
   await controls(page, { forward: 1 });
-  await expect.poll(async () => (await player(page)).z, { timeout: 15_000 }).toBeGreaterThan(29);
+  await expect.poll(async () => (await player(page)).z, walk(15)).toBeGreaterThan(29);
   await controls(page, null);
   expect((await player(page)).y).toBeGreaterThan(4);
   expect(await puzzle(page)).toMatchObject({ room: 4, finished: true });

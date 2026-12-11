@@ -2,7 +2,8 @@ import js from "@eslint/js";
 import globals from "globals";
 
 export default [
-  { ignores: ["dist/", "playwright-report/", "test-results/"] },
+  // .claude/skills/dream-loop/ est une compétence tierce copiée telle quelle (docs/maping/METHODE.md).
+  { ignores: ["dist/", "playwright-report/", "test-results/", ".claude/skills/dream-loop/"] },
   js.configs.recommended,
   {
     languageOptions: {

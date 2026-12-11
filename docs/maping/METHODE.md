@@ -67,7 +67,7 @@ Palette « Diorama Craie » : crème papier `#F6EFE2`, terre cuite `#D96B4F`, ve
 
 - Compétence copiée dans `.claude/skills/dream-loop/` depuis [achimala/dream-loop](https://github.com/achimala/dream-loop) (licence MIT ; version dans `VERSION`).
 - Ses fichiers de travail vont dans `.dream-loop/`, à ignorer dans git.
-- **Telle quelle, elle ne convient pas à notre style.** Elle interdit de modéliser dans Blender et passe par Fal en image vers 3D (Tripo, environ 0,30 $ par objet, jusqu'à 200 000 faces avec textures PBR). Il faut une consigne propre au projet : Blender MCP pour modeler, pas de Fal, respect du budget et des couleurs de sommets. **Cette consigne reste à écrire.**
+- **Telle quelle, elle ne convient pas à notre style.** Elle interdit de modéliser dans Blender et passe par Fal en image vers 3D (Tripo, environ 0,30 $ par objet, jusqu'à 200 000 faces avec textures PBR). Il faut une consigne propre au projet : Blender MCP pour modeler, pas de Fal, respect du budget et des couleurs de sommets. Elle est écrite dans `docs/maping/CONSIGNE_DREAM_LOOP.md`, qui prime sur la compétence.
 - Claude Code ne génère pas d'images : fournir les cibles, ou ajouter une clé Gemini.
 - Testée par son auteur seulement avec GPT dans Codex. Son mode Plus demande qu'un modèle moyen (Sonnet ou Opus) orchestre des sous-agents.
 
@@ -89,10 +89,9 @@ Points à vérifier avant de commencer :
 
 ## Prochaines étapes
 
-1. Écrire la consigne de projet pour dream-loop (Blender MCP, pas de Fal, budget).
-2. Essai sur une seule pièce : une borne d'arcade trapue, jugée contre une image de la page « Diorama Craie ». Mesurer le nombre de tours et le coût.
-3. Si ça converge : un kit de 5 ou 6 pièces, une salle placée par JSON, 2 ou 3 animations en JS. Mesurer les appels de rendu et les images par seconde en qualité « Basse ».
-4. Ajouter `animated: true` au chargeur de map.
-5. Plus tard : les PNJ.
+1. Essai sur une seule pièce : une borne d'arcade trapue, jugée contre une image de la page « Diorama Craie ». Mesurer le nombre de tours et le coût.
+2. Si ça converge : un kit de 5 ou 6 pièces, une salle placée par JSON, 2 ou 3 animations en JS. Mesurer les appels de rendu et les images par seconde en qualité « Basse ».
+3. Ajouter `animated: true` au chargeur de map.
+4. Plus tard : les PNJ.
 
 Note de synthèse publiée (privée) : https://claude.ai/artifact/T6THs5Vkp88EbLM49kezcp
