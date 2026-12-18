@@ -4,11 +4,13 @@ import { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial";
 import { Color3 } from "@babylonjs/core/Maths/math.color";
 import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 
-// Ambiance de la map `diorama` (style « Diorama Craie », docs/maping/STYLE.md). La lumière des puits,
-// l'occlusion et la lueur de l'écran sont cuites dans les couleurs de sommets ; le jeu n'ajoute qu'un
-// modelé léger et l'unique ombre. Les matériaux portent les noms donnés dans Blender :
-//   coque (sol, murs, plafond), decor (bornes), ecran et lumiere (émissifs).
-const EMISSIVE = new Set(["ecran", "lumiere"]);
+// Ambiance des maps du style « Diorama Craie » (docs/maping/STYLE.md) : `diorama` et `prologue`.
+// L'occlusion (et pour `diorama` la lumière des puits) est cuite dans les couleurs de sommets ; le jeu
+// n'ajoute qu'un modelé léger et l'unique ombre. Les matériaux portent les noms donnés dans Blender :
+//   coque (sol, murs, structures), decor (objets qui portent une ombre), ecran, lumiere et ciel
+//   (non éclairés), vitre et verriere (translucides).
+const EMISSIVE = new Set(["ecran", "lumiere", "ciel"]);
+const TRANSLUCENT = new Set(["vitre", "verriere"]);
 // Part de la couleur cuite affichée telle quelle, et part modulée par les lumières de la scène.
 const BAKED = 0.68;
 const LIT = 0.3;
@@ -28,7 +30,10 @@ function createMatte(scene, source) {
   const material = new StandardMaterial(source.name, scene);
   material.specularColor = Color3.Black();
   // Les couleurs de sommets ont un canal alpha : sans cela, la pièce passerait par le rendu transparent.
-  material.transparencyMode = Material.MATERIAL_OPAQUE;
+  material.transparencyMode = TRANSLUCENT.has(source.name) ? Material.MATERIAL_ALPHABLEND : Material.MATERIAL_OPAQUE;
+  if (TRANSLUCENT.has(source.name)) material.alpha = source.alpha;
+  // Le ciel et les plans lointains portent déjà leur brume.
+  if (source.name === "ciel") material.fogEnabled = false;
   material.backFaceCulling = source.backFaceCulling;
   material.sideOrientation = source.sideOrientation;
   material.twoSidedLighting = source.twoSidedLighting;
@@ -43,7 +48,26 @@ function createMatte(scene, source) {
   return material;
 }
 
-export function applyDioramaAmbience(scene, { ambient, sun, shadows, meshes }) {
+// Réglages propres à chaque map.
+const SETTINGS = {
+  // Salle fermée : soleil venu des puits de lumière, brume courte.
+  diorama: {
+    ambient: { sky: "#fff1dc", ground: "#c98f78", intensity: 0.72 },
+    sun: { direction: [0.45, -1, 0.3], color: "#ffe3b5", intensity: 0.66, frustum: 15, maxZ: 45 },
+    fog: { color: "#e0bd9e", start: 5, end: 42 },
+  },
+  // Plein air : soleil bas venu de +X (Blender), la ville s'étend sur des centaines de mètres.
+  prologue: {
+    ambient: { sky: "#f3e4f0", ground: "#c98f78", intensity: 0.75 },
+    sun: { direction: [-1, -0.35, -0.25], color: "#ffe3b5", intensity: 0.7, frustum: 120, maxZ: 300 },
+    fog: { color: "#d9c3d6", start: 60, end: 480 },
+  },
+};
+
+export const DIORAMA_MAPS = Object.keys(SETTINGS);
+
+export function applyDioramaAmbience(scene, mapKey, { ambient, sun, shadows, meshes }) {
+  const settings = SETTINGS[mapKey];
   const materials = new Map();
   for (const mesh of meshes) {
     const source = mesh.material;
@@ -51,30 +75,26 @@ export function applyDioramaAmbience(scene, { ambient, sun, shadows, meshes }) {
     if (!materials.has(source)) materials.set(source, createMatte(scene, source));
     encodeColors(mesh);
     mesh.material = materials.get(source);
-    // La pièce est fermée : les murs et le plafond mettraient tout le sol à l'ombre. Seules les bornes
-    // (et le joueur) projettent.
+    // Seuls les objets (et le joueur) projettent : murs, sols et ciel mettraient tout à l'ombre.
     if (source.name !== "decor") shadows.removeShadowCaster(mesh, false);
   }
   for (const source of materials.keys()) source.dispose();
 
-  // Ciel crème, rebond terre cuite.
-  ambient.diffuse = Color3.FromHexString("#fff1dc");
-  ambient.groundColor = Color3.FromHexString("#c98f78");
-  ambient.intensity = 0.72;
+  ambient.diffuse = Color3.FromHexString(settings.ambient.sky);
+  ambient.groundColor = Color3.FromHexString(settings.ambient.ground);
+  ambient.intensity = settings.ambient.intensity;
 
-  // Soleil du matin venu des puits de lumière, légèrement de côté.
-  sun.direction = new Vector3(0.45, -1, 0.3).normalize();
+  sun.direction = new Vector3(...settings.sun.direction).normalize();
   sun.direction.scaleToRef(-20, sun.position);
-  sun.diffuse = Color3.FromHexString("#ffe3b5");
-  sun.intensity = 0.66;
-  // Une seule ombre, resserrée sur le couloir.
-  sun.shadowFrustumSize = 15;
-  sun.shadowMaxZ = 45;
+  sun.diffuse = Color3.FromHexString(settings.sun.color);
+  sun.intensity = settings.sun.intensity;
+  sun.shadowFrustumSize = settings.sun.frustum;
+  sun.shadowMaxZ = settings.sun.maxZ;
   shadows.mapSize = 1024;
   shadows.setDarkness(0.1);
 
-  // Brume abricot légère. Linéaire : le rendu des portails impose ce mode et reprend ces valeurs.
-  scene.fogColor = Color3.FromHexString("#e0bd9e");
-  scene.fogStart = 5;
-  scene.fogEnd = 42;
+  // Linéaire : le rendu des portails impose ce mode et reprend ces valeurs.
+  scene.fogColor = Color3.FromHexString(settings.fog.color);
+  scene.fogStart = settings.fog.start;
+  scene.fogEnd = settings.fog.end;
 }
