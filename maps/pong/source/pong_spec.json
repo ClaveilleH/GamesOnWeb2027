@@ -1,0 +1,931 @@
+{
+ "unites": "metres, repère Blender (Z haut, Y vers le nord)",
+ "materiaux": {
+  "mur": {
+   "couleur": "#F6EFE2",
+   "emissif": false
+  },
+  "ecran": {
+   "couleur": "#37424D",
+   "emissif": false
+  },
+  "palet": {
+   "couleur": "#D96B4F",
+   "emissif": false
+  },
+  "balle": {
+   "couleur": "#E6B35A",
+   "emissif": false
+  }
+ },
+ "boites": [
+  {
+   "room": "Salle_A",
+   "name": "A_sol",
+   "center": [
+    0.0,
+    13.0,
+    -0.2
+   ],
+   "size": [
+    34.8,
+    26.8,
+    0.4
+   ],
+   "material": "mur",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_B",
+   "name": "B_sol",
+   "center": [
+    101.2,
+    17.0,
+    12.5
+   ],
+   "size": [
+    0.4,
+    34.8,
+    26.8
+   ],
+   "material": "mur",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_A",
+   "name": "A_plafond",
+   "center": [
+    0.0,
+    13.0,
+    21.2
+   ],
+   "size": [
+    34.8,
+    26.8,
+    0.4
+   ],
+   "material": "mur",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_B",
+   "name": "B_plafond",
+   "center": [
+    79.8,
+    17.0,
+    12.5
+   ],
+   "size": [
+    0.4,
+    34.8,
+    26.8
+   ],
+   "material": "mur",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_A",
+   "name": "A_mur_est",
+   "center": [
+    17.2,
+    13.0,
+    10.5
+   ],
+   "size": [
+    0.4,
+    26.8,
+    21.0
+   ],
+   "material": "mur",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_B",
+   "name": "B_mur_est",
+   "center": [
+    90.5,
+    34.2,
+    12.5
+   ],
+   "size": [
+    21.0,
+    0.4,
+    26.8
+   ],
+   "material": "mur",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_A",
+   "name": "A_mur_nord",
+   "center": [
+    0.0,
+    25.95,
+    10.5
+   ],
+   "size": [
+    34.0,
+    0.9,
+    21.0
+   ],
+   "material": "mur",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_B",
+   "name": "B_mur_nord",
+   "center": [
+    90.5,
+    17.0,
+    -0.45
+   ],
+   "size": [
+    21.0,
+    34.0,
+    0.9
+   ],
+   "material": "mur",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_A",
+   "name": "A_ecran",
+   "center": [
+    0.0,
+    25.48,
+    10.5
+   ],
+   "size": [
+    24.0,
+    0.04,
+    18.0
+   ],
+   "material": "ecran",
+   "collider": "none"
+  },
+  {
+   "room": "Salle_B",
+   "name": "B_ecran",
+   "center": [
+    90.5,
+    17.0,
+    0.02
+   ],
+   "size": [
+    18.0,
+    24.0,
+    0.04
+   ],
+   "material": "ecran",
+   "collider": "none"
+  },
+  {
+   "room": "Salle_A",
+   "name": "A_palet_haut_droite",
+   "center": [
+    11.1,
+    23.7,
+    16.25
+   ],
+   "size": [
+    2.0,
+    3.6,
+    4.5
+   ],
+   "material": "palet",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_B",
+   "name": "B_palet_haut_droite",
+   "center": [
+    84.75,
+    28.1,
+    1.8
+   ],
+   "size": [
+    4.5,
+    2.0,
+    3.6
+   ],
+   "material": "palet",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_A",
+   "name": "A_palet_bg_avant",
+   "center": [
+    -10.4,
+    23.7,
+    5.25
+   ],
+   "size": [
+    0.6,
+    3.6,
+    4.5
+   ],
+   "material": "palet",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_B",
+   "name": "B_palet_bg_avant",
+   "center": [
+    95.75,
+    6.6,
+    1.8
+   ],
+   "size": [
+    4.5,
+    0.6,
+    3.6
+   ],
+   "material": "palet",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_A",
+   "name": "A_palet_bg_bas",
+   "center": [
+    -11.4,
+    23.7,
+    3.525
+   ],
+   "size": [
+    1.4,
+    3.6,
+    1.05
+   ],
+   "material": "palet",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_B",
+   "name": "B_palet_bg_bas",
+   "center": [
+    97.475,
+    5.6,
+    1.8
+   ],
+   "size": [
+    1.05,
+    1.4,
+    3.6
+   ],
+   "material": "palet",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_A",
+   "name": "A_palet_bg_haut",
+   "center": [
+    -11.4,
+    23.7,
+    6.975
+   ],
+   "size": [
+    1.4,
+    3.6,
+    1.05
+   ],
+   "material": "palet",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_B",
+   "name": "B_palet_bg_haut",
+   "center": [
+    94.025,
+    5.6,
+    1.8
+   ],
+   "size": [
+    1.05,
+    1.4,
+    3.6
+   ],
+   "material": "palet",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_A",
+   "name": "A_palet_bg_dessus",
+   "center": [
+    -11.4,
+    22.1,
+    5.25
+   ],
+   "size": [
+    1.4,
+    0.4,
+    2.4
+   ],
+   "material": "palet",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_B",
+   "name": "B_palet_bg_dessus",
+   "center": [
+    95.75,
+    5.6,
+    3.4
+   ],
+   "size": [
+    2.4,
+    1.4,
+    0.4
+   ],
+   "material": "palet",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_A",
+   "name": "A_mur_sud_ouest",
+   "center": [
+    -9.1,
+    -0.2,
+    10.5
+   ],
+   "size": [
+    15.8,
+    0.4,
+    21.0
+   ],
+   "material": "mur",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_B",
+   "name": "B_mur_sud_ouest",
+   "center": [
+    90.5,
+    7.9,
+    25.7
+   ],
+   "size": [
+    21.0,
+    15.8,
+    0.4
+   ],
+   "material": "mur",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_A",
+   "name": "A_mur_sud_est",
+   "center": [
+    9.1,
+    -0.2,
+    10.5
+   ],
+   "size": [
+    15.8,
+    0.4,
+    21.0
+   ],
+   "material": "mur",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_B",
+   "name": "B_mur_sud_est",
+   "center": [
+    90.5,
+    26.1,
+    25.7
+   ],
+   "size": [
+    21.0,
+    15.8,
+    0.4
+   ],
+   "material": "mur",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_A",
+   "name": "A_mur_sud_haut",
+   "center": [
+    0.0,
+    -0.2,
+    12.1
+   ],
+   "size": [
+    2.4,
+    0.4,
+    17.8
+   ],
+   "material": "mur",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_B",
+   "name": "B_mur_sud_haut",
+   "center": [
+    88.9,
+    17.0,
+    25.7
+   ],
+   "size": [
+    17.8,
+    2.4,
+    0.4
+   ],
+   "material": "mur",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_A",
+   "name": "A_mur_ouest_sud",
+   "center": [
+    -17.2,
+    5.7,
+    10.5
+   ],
+   "size": [
+    0.4,
+    12.2,
+    21.0
+   ],
+   "material": "mur",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_B",
+   "name": "B_mur_ouest_sud",
+   "center": [
+    90.5,
+    -0.2,
+    19.8
+   ],
+   "size": [
+    21.0,
+    0.4,
+    12.2
+   ],
+   "material": "mur",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_A",
+   "name": "A_mur_ouest_nord",
+   "center": [
+    -17.2,
+    20.3,
+    10.5
+   ],
+   "size": [
+    0.4,
+    12.2,
+    21.0
+   ],
+   "material": "mur",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_B",
+   "name": "B_mur_ouest_nord",
+   "center": [
+    90.5,
+    -0.2,
+    5.2
+   ],
+   "size": [
+    21.0,
+    0.4,
+    12.2
+   ],
+   "material": "mur",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_A",
+   "name": "A_mur_ouest_haut",
+   "center": [
+    -17.2,
+    13.0,
+    12.1
+   ],
+   "size": [
+    0.4,
+    2.4,
+    17.8
+   ],
+   "material": "mur",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_B",
+   "name": "B_mur_ouest_haut",
+   "center": [
+    88.9,
+    -0.2,
+    12.5
+   ],
+   "size": [
+    17.8,
+    0.4,
+    2.4
+   ],
+   "material": "mur",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_A",
+   "name": "A_entree_sol",
+   "center": [
+    0.0,
+    -5.6,
+    -0.2
+   ],
+   "size": [
+    3.2,
+    10.4,
+    0.4
+   ],
+   "material": "mur",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_B",
+   "name": "B_entree_sol",
+   "center": [
+    101.2,
+    17.0,
+    31.1
+   ],
+   "size": [
+    0.4,
+    3.2,
+    10.4
+   ],
+   "material": "mur",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_A",
+   "name": "A_entree_plafond",
+   "center": [
+    0.0,
+    -5.6,
+    3.4
+   ],
+   "size": [
+    3.2,
+    10.4,
+    0.4
+   ],
+   "material": "mur",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_B",
+   "name": "B_entree_plafond",
+   "center": [
+    97.6,
+    17.0,
+    31.1
+   ],
+   "size": [
+    0.4,
+    3.2,
+    10.4
+   ],
+   "material": "mur",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_A",
+   "name": "A_entree_mur_g",
+   "center": [
+    -1.4,
+    -5.6,
+    1.6
+   ],
+   "size": [
+    0.4,
+    10.4,
+    3.2
+   ],
+   "material": "mur",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_B",
+   "name": "B_entree_mur_g",
+   "center": [
+    99.4,
+    15.6,
+    31.1
+   ],
+   "size": [
+    3.2,
+    0.4,
+    10.4
+   ],
+   "material": "mur",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_A",
+   "name": "A_entree_mur_d",
+   "center": [
+    1.4,
+    -5.6,
+    1.6
+   ],
+   "size": [
+    0.4,
+    10.4,
+    3.2
+   ],
+   "material": "mur",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_B",
+   "name": "B_entree_mur_d",
+   "center": [
+    99.4,
+    18.4,
+    31.1
+   ],
+   "size": [
+    3.2,
+    0.4,
+    10.4
+   ],
+   "material": "mur",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_A",
+   "name": "A_entree_fond",
+   "center": [
+    0.0,
+    -10.6,
+    1.6
+   ],
+   "size": [
+    3.2,
+    0.4,
+    4.0
+   ],
+   "material": "mur",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_B",
+   "name": "B_entree_fond",
+   "center": [
+    99.4,
+    17.0,
+    36.1
+   ],
+   "size": [
+    4.0,
+    3.2,
+    0.4
+   ],
+   "material": "mur",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_A",
+   "name": "A_portail_sol",
+   "center": [
+    -22.6,
+    13.0,
+    -0.2
+   ],
+   "size": [
+    10.4,
+    3.2,
+    0.4
+   ],
+   "material": "mur",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_B",
+   "name": "B_portail_sol",
+   "center": [
+    101.2,
+    -5.6,
+    12.5
+   ],
+   "size": [
+    0.4,
+    10.4,
+    3.2
+   ],
+   "material": "mur",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_A",
+   "name": "A_portail_plafond",
+   "center": [
+    -22.6,
+    13.0,
+    3.4
+   ],
+   "size": [
+    10.4,
+    3.2,
+    0.4
+   ],
+   "material": "mur",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_B",
+   "name": "B_portail_plafond",
+   "center": [
+    97.6,
+    -5.6,
+    12.5
+   ],
+   "size": [
+    0.4,
+    10.4,
+    3.2
+   ],
+   "material": "mur",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_A",
+   "name": "A_portail_mur_s",
+   "center": [
+    -22.6,
+    11.6,
+    1.6
+   ],
+   "size": [
+    10.4,
+    0.4,
+    3.2
+   ],
+   "material": "mur",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_B",
+   "name": "B_portail_mur_s",
+   "center": [
+    99.4,
+    -5.6,
+    13.9
+   ],
+   "size": [
+    3.2,
+    10.4,
+    0.4
+   ],
+   "material": "mur",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_A",
+   "name": "A_portail_mur_n",
+   "center": [
+    -22.6,
+    14.4,
+    1.6
+   ],
+   "size": [
+    10.4,
+    0.4,
+    3.2
+   ],
+   "material": "mur",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_B",
+   "name": "B_portail_mur_n",
+   "center": [
+    99.4,
+    -5.6,
+    11.1
+   ],
+   "size": [
+    3.2,
+    10.4,
+    0.4
+   ],
+   "material": "mur",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_A",
+   "name": "A_portail_fond",
+   "center": [
+    -27.6,
+    13.0,
+    1.6
+   ],
+   "size": [
+    0.4,
+    3.2,
+    4.0
+   ],
+   "material": "mur",
+   "collider": "mesh"
+  },
+  {
+   "room": "Salle_B",
+   "name": "B_portail_fond",
+   "center": [
+    99.4,
+    -10.6,
+    12.5
+   ],
+   "size": [
+    4.0,
+    0.4,
+    3.2
+   ],
+   "material": "mur",
+   "collider": "mesh"
+  }
+ ],
+ "spheres": [
+  {
+   "room": "Salle_A",
+   "name": "A_balle",
+   "center": [
+    0.0,
+    24.56,
+    10.5
+   ],
+   "rayon": 0.9,
+   "material": "balle",
+   "collider": "none"
+  },
+  {
+   "room": "Salle_B",
+   "name": "B_balle",
+   "center": [
+    90.5,
+    17.0,
+    0.94
+   ],
+   "rayon": 0.9,
+   "material": "balle",
+   "collider": "none"
+  }
+ ],
+ "empties": [
+  {
+   "room": "Salle_A",
+   "name": "spawn",
+   "position": [
+    0,
+    -8.4,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "props": {
+    "spawn": true
+   },
+   "note": "regarde vers +Y (nord) dans Blender"
+  },
+  {
+   "room": "Salle_A",
+   "name": "portail_A",
+   "position": [
+    -26.4,
+    13.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "props": {
+    "portail": "A",
+    "lien": "B",
+    "largeur": 2.4,
+    "hauteur": 3.2
+   },
+   "note": "face avant vers +X ; bas-centre de l'ouverture"
+  },
+  {
+   "room": "Salle_B",
+   "name": "portail_B",
+   "position": [
+    95.75,
+    4.9,
+    0.0
+   ],
+   "rotation_z_deg": 0,
+   "props": {
+    "portail": "B",
+    "lien": "A",
+    "largeur": 2.4,
+    "hauteur": 3.2
+   },
+   "note": "face avant vers -Y (le sud de B, derrière le palet) ; bas-centre de l'ouverture de la niche"
+  }
+ ]
+}
