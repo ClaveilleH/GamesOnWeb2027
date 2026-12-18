@@ -161,6 +161,17 @@ async function start() {
     const demos = map ? { crates: [], casters: [], interiors: [] }
       : buildMap ? buildMap(scene, portals) : createPortalDemos(scene, portals);
     if (demos.dispose) scene.onDisposeObservable.addOnce(demos.dispose);
+    // Portails d'une map glTF (nœuds `portail` / `lien`, voir `src/world/map.js`). Ils ne regardent pas dans la
+    // même direction : le lien applique une rotation, assumée ici.
+    if (map) {
+      const created = new Map(map.portals.map((spec) => [spec.name, portals.createPortal({
+        name: `portail ${spec.name}`, origin: spec.origin, yaw: spec.yaw, width: spec.width, height: spec.height,
+      })]));
+      for (const spec of map.portals) {
+        const other = spec.link && created.get(spec.link);
+        if (other && spec.name < spec.link) portals.link(created.get(spec.name), other, { allowRotation: true });
+      }
+    }
     const props = map || buildMap ? [] : await loadProps(scene);
     // La carte casse-tête déplace son point de reprise : le vecteur est relu à chaque réapparition.
     const spawn = map?.spawn ?? { position: demos.spawn ?? spawnPoint, yaw: SPAWN_YAW };

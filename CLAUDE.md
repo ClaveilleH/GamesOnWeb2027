@@ -8,3 +8,8 @@
 - Tests et revue : `tests_for`, `get_diff_impact`.
 - Ne jamais lire en entier un fichier source de plus de 300 lignes : utiliser `offset`/`limit`.
 - Attention : Babylon.js repose beaucoup sur des callbacks et des observables. Si un résultat est marqué incertain, vérifier dans le code.
+
+## Maps et dream-loop
+
+- Avant tout travail sur les maps : lire `docs/maping/METHODE.md`.
+- La compétence `dream-loop` s'applique avec `docs/maping/CONSIGNE_DREAM_LOOP.md`, qui prime sur ses fichiers : modeler dans Blender via Blender MCP, pas de Fal ni de modèles téléchargés, couleurs de sommets, budget de 45 000 triangles et 60 appels de rendu. Transmettre cette consigne à chaque sous-agent.

@@ -82,9 +82,27 @@ function findSpawn(container, top) {
   };
 }
 
+// Portails : nœuds `portail: "<nom>"` (un empty suffit), avec `lien: "<nom du portail jumeau>"`, `largeur` et
+// `hauteur` en mètres. L'origine est le centre du bas de l'ouverture et la face avant regarde selon l'axe +Z glTF
+// du nœud (−Y d'un objet Blender), comme le départ. Le jeu crée et relie les portails (voir `src/main.js`).
+function findPortals(container) {
+  return container.getNodes().filter((node) => extrasOf(node).portail).map((node) => {
+    const extras = extrasOf(node);
+    const forward = Vector3.TransformNormal(Vector3.Forward(), node.computeWorldMatrix(true));
+    return {
+      name: String(extras.portail),
+      link: extras.lien ? String(extras.lien) : null,
+      origin: node.getAbsolutePosition().clone(),
+      yaw: Math.atan2(forward.x, forward.z),
+      width: Number(extras.largeur ?? 1.2),
+      height: Number(extras.hauteur ?? 2.6),
+    };
+  });
+}
+
 // Charge une map glTF/GLB (docs/MAPS.md) à la place du terrain d'entraînement. Les maillages sont
 // rendus dans le monde, reçoivent et projettent les ombres et arrêtent le joueur selon `collider`.
-// Retourne { casters, spawn: { feet, position, yaw }, respawnBelow }. En cas d'échec, tous les
+// Retourne { casters, spawn: { feet, position, yaw }, portals, respawnBelow }. En cas d'échec, tous les
 // objets de la map sont retirés de la scène.
 export async function loadMap(scene, url) {
   const { container, meshes } = await loadContainer(scene, url, PortalLayers.world);
@@ -109,6 +127,7 @@ export async function loadMap(scene, url) {
       // Après les collisions : la fusion par matériau supprime les maillages d'origine.
       casters: batchStaticMeshes("map", meshes),
       spawn,
+      portals: findPortals(container),
       // Même marge sous le point le plus bas de la map que sous le terrain d'entraînement, dont le sol est à 0.
       respawnBelow: min.y + PLAYER.respawnBelow,
     };
