@@ -29,16 +29,18 @@ from rue import allee, arbres
 
 # Les modules regardent vers -Y. Les façades partagent leurs murs mitoyens.
 def balcon(pierre, largeur, altitude, faubourg):
-    pierre.strip(
-        [(-largeur / 2, 0, altitude), (largeur / 2, 0, altitude)],
-        [(-largeur / 2, -0.63, altitude), (largeur / 2, -0.63, altitude)],
-        BEURRE,
-    )
-    pierre.panel(0, -0.63, altitude - 0.12, largeur, 0.14, CREME)
-    for niveau in (0.13, 0.78):
-        pierre.panel(0, -0.64, altitude + niveau, largeur, 0.082, ACIER)
-    for barreau in range(0, 10, 3 if faubourg else 1):
-        pierre.panel((barreau / 9 - 0.5) * (largeur - 0.1), -0.73, altitude, 0.067, 0.83, ACIER)
+    pierre.aplat(-largeur / 2, largeur / 2, -0.75, 0, altitude, BEURRE)
+    pierre.panel(0, -0.75, altitude - 0.14, largeur, 0.14, CREME)
+    fer = mix(ARDOISE, FONTE, 0.24)
+    if not faubourg:
+        pierre.aplat(-largeur / 2, largeur / 2, -0.75, 0, altitude - 0.14, CREME)
+    for niveau in (0.13, 0.83):
+        pierre.beam((-largeur / 2, -0.65, altitude + niveau),
+                    (largeur / 2, -0.65, altitude + niveau), 0.12, fer, 0.081)
+    nombre = 5 if faubourg else 16
+    for barreau in range(nombre):
+        axe = (barreau / (nombre - 1) - 0.5) * (largeur - 0.1)
+        pierre.panel(axe, -0.65, altitude, 0.074, 0.86, fer)
 
 
 def lucarne(pierre, axe, base, toiture):
@@ -50,7 +52,8 @@ def lucarne(pierre, axe, base, toiture):
         (axe - 0.74, base + 1.6),
     ]
     pierre.face(xz(contour, -0.09), CREME)
-    pierre.strip(xz(contour[2:], -0.12), xz(contour[2:], 0.96), toiture)
+    joues = contour[1:] + contour[:1]
+    pierre.strip(xz(joues, -0.09), xz(joues, 0.96), toiture)
     pierre.panel(axe, -0.18, base + 0.14, 1.02, 1.27, mix(LAVANDE, ARDOISE, 0.2))
     pierre.panel(axe, -0.27, base + 0.14, 0.087, 1.27, BEURRE)
     pierre.path(xz(contour[2:], -0.19), 0.138, toiture)
@@ -91,6 +94,49 @@ def souche(poterie, axe, base, recul=0):
         )
 
 
+def profil_toit(egout):
+    return [(0, egout), (0.91, egout + 2.79), (3, egout + 3.46), (8, egout + 3.46), (11, egout)]
+
+
+def baie_haute(pierre, vitre, axe, seuil, teinte):
+    # Le tableau en biseau porte directement les trois carreaux et les petits bois.
+    def cadre(demi, marge):
+        return [(axe - demi, seuil - marge), (axe + demi, seuil - marge),
+                (axe + demi, seuil + 2.32 + marge), (axe - demi, seuil + 2.32 + marge)]
+
+    pierre.strip(xz(cadre(0.86, 0.16), 0), xz(cadre(0.65, 0), -0.19), CREME, True)
+    for signe in (-1, 1):
+        vitre.panel(axe + signe * 0.35, -0.19, seuil, 0.60, 1.64, teinte)
+    pierre.panel(axe, -0.19, seuil, 0.10, 1.64, BEURRE)
+    pierre.panel(axe, -0.19, seuil + 1.64, 1.30, 0.10, CREME)
+    vitre.panel(axe, -0.19, seuil + 1.74, 1.30, 0.58, teinte)
+
+
+def boutique(pierre, axe, devanture, porte):
+    # Soubassement et imposte, porte cochère à double vantail entre les deux stores.
+    if porte:
+        pierre.box(axe, -0.06, 0, 3.28, 0.12, 3.40, BEURRE, omit=("-z", "+z", "+y"))
+        pierre.panel(axe, -0.28, 0, 2.66, 3.18, BOIS)
+        for cote in (-1, 1):
+            milieu = axe + cote * 0.665
+            for z, h in [(0.23, 0.71), (1.11, 1.35)]:
+                pierre.panel(milieu, -0.36, z, 1.09, h, devanture)
+            pierre.rivet((axe + cote * 0.21, -0.36, 1.17), (0, -1, 0), 0.103)
+        pierre.panel(axe, -0.36, 2.66, 2.40, 0.38, ACIER)
+        return
+    pierre.box(axe, -0.06, 0, 4.16, 0.12, 3.35, devanture, omit=("-z", "+y"))
+    pierre.panel(axe, -0.21, 0.39, 3.66, 2.57, mix(LAVANDE, BOIS, 0.48))
+    pierre.panel(axe, -0.30, 0.39, 0.113, 2.57, devanture)
+    pierre.panel(axe, -0.39, 2.27, 3.69, 0.105, devanture)
+    for rang in range(7):
+        x1 = axe - 2.10 + 0.6 * rang
+        x2 = x1 + 0.6
+        tissu = devanture if rang % 2 == 0 else mix(BEURRE, devanture, 0.19)
+        pierre.panel(x1 + 0.3, -1.02, 2.54, 0.6, 0.19, tissu)
+        pierre.strip([(x1, -0.12, 3.25), (x2, -0.12, 3.25)],
+                     [(x1, -1.02, 2.73), (x2, -1.02, 2.73)], tissu)
+
+
 def immeuble(etages, modele, faubourg):
     largeur = 14
     egout = 3.67 + etages * 3.1
@@ -101,9 +147,10 @@ def immeuble(etages, modele, faubourg):
         modele
     ]
     toiture = [ZINC, mix(ZINC, LAVANDE, 0.51), mix(ZINC, ARDOISE, 0.14)][modele]
-    pierre.panel(0, 0, 0, largeur, egout, mur)
+    fond = -0.24 if faubourg else 0
+    pierre.panel(0, 0, fond, largeur, egout - fond, mur)
+    pierre.panel(0, 11, fond, largeur, egout - fond, mur, True)
     if faubourg and etages == 3:
-        pierre.panel(0, 11, 0, largeur, egout, mur, True)
         pierre.panel(0, 11.20, egout - 0.2, largeur, 0.26, CREME, True)
         for axe in [-4.6, 0, 4.6]:
             lucarne_arriere(pierre, axe, egout, toiture)
@@ -118,24 +165,7 @@ def immeuble(etages, modele, faubourg):
         pierre.strip(
             [(-7, 0, hauteur), (7, 0, hauteur)], [(-7, -0.23, hauteur), (7, -0.23, hauteur)], BEURRE
         )
-    # Pignons visibles au-dessus des voisins plus bas
-    for bord in [-6.9, 6.9]:
-        pierre.face(
-            yz(
-                [
-                    (0, egout - 3.3),
-                    (11, egout - 3.3),
-                    (11, egout),
-                    (8, egout + 3.46),
-                    (3, egout + 3.46),
-                    (0.91, egout + 2.79),
-                    (0, egout),
-                ],
-                bord,
-            ),
-            mur,
-        )
-    profil = [(0, egout), (0.91, egout + 2.79), (3, egout + 3.46), (8, egout + 3.46), (11, egout)]
+    profil = profil_toit(egout)
     for indice, teinte in enumerate([toiture, mix(toiture, LAVANDE, 0.68), toiture, toiture]):
         troncon = profil[indice : indice + 2]
         pierre.strip(yz(troncon, -7), yz(troncon, 7), teinte)
@@ -150,6 +180,10 @@ def immeuble(etages, modele, faubourg):
             seuil = 4 + niveau * 3.1
             eclaire = (baie + niveau + modele) % 3 == 0
             cible = vitres if eclaire else pierre
+            if not faubourg:
+                teinte = mix(OCRE, BEURRE, 0.39) if eclaire else mix(LAVANDE, ARDOISE, 0.33)
+                baie_haute(pierre, cible, axe, seuil, teinte)
+                continue
             pierre.panel(axe, -0.09, seuil - 0.12, 1.61, 2.59, CREME)
             cible.panel(
                 axe,
@@ -159,20 +193,15 @@ def immeuble(etages, modele, faubourg):
                 2.32,
                 mix(OCRE, BEURRE, 0.24) if eclaire else mix(LAVANDE, ARDOISE, 0.123),
             )
-            if not faubourg or niveau >= etages - 2:
+            if niveau >= etages - 2:
                 pierre.panel(axe, -0.27, seuil, 0.088, 2.32, BEURRE)
-            if not faubourg or niveau >= etages - 2:
-                for bord in [] if faubourg or niveau > 0 else [-0.71, 0.71]:
-                    pierre.strip(
-                        [(axe + bord, -0.09, seuil), (axe + bord, -0.09, seuil + 2.32)],
-                        [(axe + bord, -0.27, seuil), (axe + bord, -0.27, seuil + 2.32)],
-                        BEURRE,
-                    )
                 pierre.panel(axe, -0.36, seuil + 1.57, 1.28, 0.092, CREME)
                 pierre.panel(axe, -0.36, seuil - 0.159, 1.84, 0.132, BEURRE)
         if baie != 1 or modele != 1:
             lucarne(pierre, axe, egout + 0.061, toiture)
-        if not faubourg or etages == 3:
+        if not faubourg:
+            boutique(pierre, axe, [FONTE, TERRE_CUITE, BOIS][modele], baie == 1)
+        elif etages == 3:
             devanture = [FONTE, TERRE_CUITE, BOIS][modele]
             pierre.panel(axe, -0.09, 0, 4.16, 3.35, devanture)
             pierre.panel(axe, -0.18, 0.39, 3.66, 2.57, mix(LAVANDE, BOIS, 0.48))
@@ -184,7 +213,7 @@ def immeuble(etages, modele, faubourg):
                 [(axe + bord, -0.92, 2.74) for bord in (-2.09, 2.09)],
                 devanture,
             )
-    for etage in [2, 5] if etages != 4 else [2, 4]:
+    for etage in (2, 5):
         if etage <= etages:
             balcon(pierre, largeur, 3.78 + 3.1 * (etage - 1), faubourg)
     souche(poterie, 5.74, egout)
@@ -197,7 +226,31 @@ def immeuble(etages, modele, faubourg):
     ]
 
 
+def pignons(liste, faubourg):
+    # Un seul mur à chaque mitoyenneté. Le profil de la maison la plus
+    # haute couvre le décalage d'étages et rejoint les versants en zinc.
+    murs = {}
+    piece = Piece()
+    for position, angle, largeur, etages in liste:
+        u = Vector((cos(angle), sin(angle), 0))
+        v = Vector((-sin(angle), cos(angle), 0))
+        for cote in (-1, 1):
+            origine = Vector(position) + u * (cote * largeur / 2)
+            cle = tuple(round(x, 3) for x in (*origine[:2], *v[:2]))
+            haut = origine.z + 3.67 + etages * 3.1
+            if cle not in murs or haut > murs[cle][0]:
+                murs[cle] = (haut, origine, v)
+
+    for haut, origine, v in murs.values():
+        bas = origine.z - (0.24 if faubourg else 0)
+        profil = [(0, bas)] + profil_toit(haut) + [(11, bas)]
+        piece.face([(origine.x + y * v.x, origine.y + y * v.y, z)
+                    for y, z in profil], mix(CREME, LAVANDE, 0.15))
+    piece.put("Murs mitoyens et pignons", "coque", not faubourg)
+
+
 def implanter(liste, faubourg):
+    pignons(liste, faubourg)
     references = {}
     for indice, (position, angle, largeur, etages) in enumerate(liste):
         modele = (indice + indice // 4) % 3
@@ -262,8 +315,8 @@ def quartier_bas():
         # La rive extérieure de la courbe demande deux façades supplémentaires.
         nombre_courbe = 7 if sens > 0 else 5
         limites = [-200 + 85 * indice / nombre_courbe for indice in range(nombre_courbe)]
-        limites += list(range(-115, -39, 15))
-        for debut, fin in zip(limites, limites[1:]):
+        limites += [-115, -100, -85, -70, -55]
+        for rang, (debut, fin) in enumerate(zip(limites, limites[1:])):
             gauche = voie(debut, sens * 14, -12)
             droite = voie(fin, sens * 14, -12)
             direction = droite - gauche
@@ -276,14 +329,15 @@ def quartier_bas():
                 droite.z -= decalage
             centre = (gauche + droite) / 2
             # Décaler en hauteur les balcons qui se croisent dans le virage.
-            if debut < -115 and len(modules) % 2 == 0:
-                centre.z += 0.14
-            modules.append((centre, angle, min(15, direction.length), etages))
+            if debut < -115 and rang % 2 == 0:
+                centre.z -= 0.48
+            modules.append((centre, angle, direction.length, etages))
             sol.strip(
                 [voie(debut, sens * 3, -11.90), voie(fin, sens * 3, -11.90)],
                 [voie(debut, sens * 10, -11.90), voie(fin, sens * 10, -11.90)],
                 mix(LAVANDE, ARDOISE),
             )
+        sol.aplat(-55, -40, sens * 3, sens * 10, -11.90, mix(LAVANDE, ARDOISE))
     implanter(modules, True)
     sol.put("Rue basse", "coque", False)
     # Dans la courbe, deux files de silhouettes facettées bordent la chaussée.
@@ -295,46 +349,29 @@ def quartier_bas():
 
 
 def facades_ouest():
-    # Habiller les deux retours et les pignons au-dessus de la rue basse.
-    pierre = Piece()
-    for sens in (-1, 1):
-        centre = 11.5 * sens
-        dos = Piece()
-        dos.panel(0, 0, -12, 15, 24.97, mix(CREME, OCRE, 0.13))
-        for niveau in range(13):
-            dos.panel(0, -0.1, -12 + niveau * 0.92, 15, 0.88, CREME if niveau % 2 else BEURRE)
-        for hauteur in (0, 3.42, 6.84, 12.76):
-            dos.panel(0, -0.42, hauteur, 15, 0.24, CREME)
-        for indice, axe in enumerate((-5.46, -1.82, 1.82, 5.46)):
-            lucarne(dos, axe, 13, ZINC)
-            for etage in range(4):
-                haut = 0.43 + etage * 3.1
-                dos.panel(axe, -0.1, haut, 1.84, 2.59, CREME)
-                teinte = mix(OCRE, CREME, 0.21) if (indice + etage) % 3 == 1 else ZINC
-                dos.panel(axe, -0.21, haut + 0.12, 1.46, 2.31, teinte)
-                dos.panel(axe, -0.31, haut, 0.098, 2.43, CREME)
-        balcon(dos, 15, 6.87, True)
-        modele = dos.put("Retour sur la rue basse", "coque", False)
-        modele.location = (-51 + modele.location.y, centre - modele.location.x, -12)
-        modele.rotation_euler.z = -pi / 2
-        for cote in (-1, 1):
-            bord = centre + 7.5 * cote
-            pierre.panel(-45.5, bord, -12, 11, 21.67, BEURRE)
-            for hauteur in (3.4, 6.82, 12.76):
-                pierre.panel(-45.5, bord + 0.21 * cote, hauteur, 11, 0.22, CREME)
-            for axe in (-49.1, -45.5, -41.9):
-                for niveau in range(4):
-                    pierre.panel(axe, bord + 0.1 * cote, 0.47 + niveau * 3.1, 1.32, 2.34, ACIER)
-        pignon = Piece()
-        pignon.panel(0, 0, 0, 11, 9.67, BEURRE)
-        for niveau in range(4):
-            pignon.panel(0, -0.21, 3.46 + niveau * 3.1, 11, 0.21, CREME)
-            for axe in (-3.55, 0, 3.55):
-                pignon.panel(axe, -0.1, 0.47 + niveau * 3.1, 1.38, 2.34, ZINC)
-        modele = pignon.put("Pignon du boulevard", "coque", False)
-        modele.location = (-38 + modele.location.y, 26.5 * sens, 0)
-        modele.rotation_euler.z = -pi / 2
-    pierre.put("Baies des pignons sur les voies", "coque", False)
+    # Fondations au-dessus des voies basses. Les retours et leurs toits
+    # sont fermés par les mêmes modules que ceux du boulevard.
+    dos = Piece()
+    dos.panel(0, 0, -12, 15, 12, mix(CREME, OCRE, 0.13))
+    for x in (-7.5, 7.5):
+        dos.face(yz([(0, -12), (11, -12), (11, 0), (0, 0)], x), BEURRE)
+    for niveau in range(13):
+        dos.panel(0, -0.1, -12 + niveau * 0.92, 15, 0.88, CREME if niveau % 2 else BEURRE)
+    for hauteur in (0, 3.42, 6.84, 12.76):
+        dos.panel(0, -0.42, hauteur, 15, 0.24, CREME)
+    for indice, axe in enumerate((-5.46, -1.82, 1.82, 5.46)):
+        lucarne(dos, axe, 12.97, ZINC)
+        for etage in range(4):
+            haut = 0.43 + etage * 3.1
+            dos.panel(axe, -0.1, haut, 1.84, 2.59, CREME)
+            teinte = mix(OCRE, CREME, 0.21) if (indice + etage) % 3 == 1 else ZINC
+            dos.panel(axe, -0.21, haut + 0.12, 1.46, 2.31, teinte)
+            dos.panel(axe, -0.31, haut, 0.098, 2.43, CREME)
+    balcon(dos, 15, 6.87, True)
+    modele = dos.put("Retour sur la rue basse", "coque", False)
+    modele.location = (-51 + modele.location.y, -11.5 - modele.location.x, -12)
+    modele.rotation_euler.z = -pi / 2
+    copie_liee(modele, (0, 23, 0))
 
 
 def portail_est():
@@ -391,21 +428,69 @@ def portail_est():
     voute.put("Voûte ocre et fond du tunnel", "coque")
 
 
+def rues_traverses():
+    # La grille à l'alignement du trottoir marque la fin de la zone jouable.
+    # Derrière, les deux chaussées pavées traversent l'îlot et butent sur un
+    # second front bâti au-delà de la voie de desserte.
+    grille = Piece()
+    fer = mix(ARDOISE, FONTE, 0.29)
+    grille.box(0, 0, 0, 8, 0.22, 0.41, BEURRE, omit=("-z", "-x", "+x"))
+    for z in (0.65, 2.46):
+        grille.beam((-4, 0, z), (4, 0, z), 0.15, fer, 0.102)
+    for i in range(-14, 15):
+        x = i * 0.27
+        h = 2.96 - 0.27 * abs(i / 14)
+        grille.panel(x, 0, 0.41, 0.069, h - 0.41, fer)
+        grille.face([(x - 0.085, 0, h), (x + 0.085, 0, h), (x, 0, h + 0.22)], OCRE)
+    portail = grille.put("Grille de la rue privée", "coque")
+
+    rue = Piece()
+    for sens in (-1, 1):
+        rive = 4 * sens
+        trottoir = 2.7 * sens
+        rue.aplat(rive, trottoir, 0, 17, 0, BEURRE)
+        rue.face(yz([(0, 0), (17, 0), (17, -0.15), (0, -0.15)], trottoir), CREME)
+        for etage in range(5):
+            for position in (1.9, 5.5, 9.1):
+                bas = 0.57 + 3.1 * etage
+                rue.face(yz([(position - 0.71, bas), (position + 0.71, bas),
+                             (position + 0.71, bas + 2.21), (position - 0.71, bas + 2.21)],
+                            rive - 0.09 * sens), ACIER)
+        for z in (3.4, 6.78, 12.95):
+            rue.face(yz([(0, z), (11, z), (11, z + 0.21), (0, z + 0.21)],
+                        rive - 0.18 * sens), CREME)
+    rue.panel(0, 0, -0.15, 5.4, 0.15, CREME)
+    rue.grid(-2.7, 2.7, 0, 17, -0.15, 2, 8, ACIER, 0.06)
+    rue.aplat(-9, 9, 17, 22, -0.15, ZINC)
+    rue.box(0, 27.5, -0.21, 20, 11, 16.28, BEURRE, omit=("-z", "+z"))
+    profil = [(22 + y, z) for y, z in profil_toit(16.07)]
+    rue.strip(yz(profil, -10), yz(profil, 10), ZINC)
+    for x in (-10, 10):
+        rue.face(yz(profil, x), CREME)
+    for x in (-8, -4, 0, 4, 8):
+        for niveau in range(5):
+            z = 0.53 + 3.1 * niveau
+            teinte = ACIER if (x + niveau) % 4 else mix(OCRE, BEURRE)
+            rue.panel(x, 21.9, z, 1.57, 2.36, teinte)
+            rue.panel(x, 21.8, z, 0.11, 2.36, CREME)
+    rue.panel(0, 21.7, 15.85, 20, 0.29, CREME)
+    retour = rue.put("Ruelle et fond de cour", "coque", False)
+    for modele in (portail, retour):
+        for x in (-6, 57):
+            for sens in (-1, 1):
+                copie_liee(modele, (x, 21 * sens, 0), pi if sens < 0 else 0)
+        bpy.data.objects.remove(modele, do_unlink=True)
+
+
 def boulevard_haut():
     modules = []
     for sens in (-1, 1):
-        limites = [-38, -25, -12, 0, 13, 25, 37, 50, 64, 78]
-        for debut, fin in zip(limites, limites[1:]):
+        for debut, fin in [(-38, -24), (-24, -10), (-2, 12), (12, 25), (25, 37),
+                           (37, 53), (61, 78)]:
             if debut == 25 and sens < 0:
                 continue
-            modules.append(
-                (
-                    ((debut + fin) / 2, 21 * sens, 0),
-                    pi if sens < 0 else 0,
-                    fin - debut,
-                    2 if 0 <= debut < 40 else 3,
-                )
-            )
+            modules.append((((debut + fin) / 2, 21 * sens, 0), pi if sens < 0 else 0,
+                            fin - debut, 4 if debut in (-24, 25, 61) else 5))
     retours = Piece()
     for sens, extremite in [(-1, -40), (1, 80)]:
         for cote in (-1, 1):
@@ -432,6 +517,7 @@ def boulevard_haut():
             )
     portail_est()
     facades_ouest()
+    rues_traverses()
     cours = Piece()
     for bas, haut in [(-110, -21), (21, 110)]:
         cours.grid(-40, 120, bas, haut, -0.21, 1, 1, mix(LAVANDE, BEURRE, 0.46))
@@ -452,13 +538,14 @@ def mansarde(largeur, nombre, zinc):
     combles = Piece()
     demi = largeur / 2
     mur = mix(BEURRE, LAVANDE, 0.28)
-    combles.panel(0, 0, -18, largeur, 18, mur)
+    combles.panel(0, 0, -26, largeur, 26, mur)
+    combles.panel(0, 10.4, -26, largeur, 26, mur, True)
     profil = [(0, 0), (0.86, 2.64), (5, 3.47), (9, 3.12), (10.4, 0)]
     for indice, teinte in enumerate([zinc, mix(zinc, LAVANDE, 0.72), zinc, zinc]):
         versant = profil[indice : indice + 2]
         combles.strip(yz(versant, -demi), yz(versant, demi), teinte)
     for bord in (-demi + 0.1, demi - 0.1):
-        combles.face(yz([(0, -3)] + profil[1:-1] + [(10.4, -3)], bord), mur)
+        combles.face(yz([(0, -26)] + profil + [(10.4, -26)], bord), mur)
     for cote in (-1, 1):
         combles.panel(cote * largeur * 0.27, -0.1, -2.72, 1.33, 2.24, LAVANDE)
     for rang in range(nombre):
@@ -517,7 +604,7 @@ def arriere_plan():
         (-180, 30, 10, 5.85), (-219, 47, 14, 8.52), (-229, 65, 14, 11.84),
         (-215, 15, 4, 5.53), (-236, 1, 3, 5.85), (-31, -222, 2, 4.81, True),
         (-224, -65, 5, 5.1), (-209, -83, 4, 7.87), (-161, -48, 3, 3.1),
-        (-38, 37, 9, 8.3), (-45, -37, 10, 7.8), (-64, -55, 11, 10.1),
+        (-38, 58, 9, 8.3), (-45, -58, 10, 7.8), (-64, -74, 11, 10.1),
     ]:
         rangee(*ilot)
     rangee(-147, -67, 3, 5.5)

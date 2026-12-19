@@ -84,6 +84,8 @@ cam("p8", (37.88, -6.86, 9.67), (45, -6.66, 4.43), 17)
 rue = cam("p9", (26.76, -4.46, 3.27), (35.2, -13, 3.27), 14.55)
 rue.data.shift_x = 0.216
 rue.data.shift_y = -0.096
+cam("bas", (39.82, -7.67, 1.7), (31, -8.97, 2.03), 20)
+cam("bouche", (30.5, -3.76, 1.7), (30.5, -7.6, 1.98), 15)
 top = cam("plan", (-65, -8, 120), (-65, -8, 0), 35)
 top.data.type = "ORTHO"
 top.data.ortho_scale = 347
@@ -255,7 +257,7 @@ if not quick:
 
 
 def rendre_vues():
-    for name in ["p1", "p2", "p4", "p5", "p6", "p7", "p8", "p9", "plan"]:
+    for name in ["p1", "p2", "p4", "p5", "p6", "p7", "p8", "p9", "bas", "bouche", "plan"]:
         if set(options) - {"rapide"} and name not in options:
             continue
         print("VUE", name, flush=True)

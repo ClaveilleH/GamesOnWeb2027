@@ -4,6 +4,7 @@ import bpy, bmesh, sys, random
 from pathlib import Path
 from math import pi, tau, cos, sin
 from mathutils import Vector, Matrix
+from mathutils.geometry import delaunay_2d_cdt
 
 scripts = Path(__file__).resolve().parent
 sources = scripts.parent
@@ -220,6 +221,36 @@ class Piece:
 
         self.solid(end(debut), end(fin), teinte, caps)
 
+    def rivet(self, centre, normale, rayon=0.055, teinte=OCRE):
+        """Tête hexagonale, posée au nu du support, sans face de contact."""
+        axe = Vector(normale).normalized()
+        u = axe.orthogonal().normalized()
+        v = axe.cross(u)
+        bord = [Vector(centre) + x * u + y * v for x, y in ring(0, 0, rayon, 6)]
+        sommet = Vector(centre) + axe * (rayon * 0.65)
+        for i, point in enumerate(bord):
+            self.face([bord[i - 1], point, sommet], teinte)
+
+    def main_courante(self, debut, fin):
+        """Lisse de 12 cm entre poteaux, chanfreins et dessus patiné."""
+        axe = (Vector(fin) - Vector(debut)).normalized()
+        cote = Vector((0, 0, 1)).cross(axe).normalized()
+        haut = axe.cross(cote)
+        profil = rectangle_arrondi(0, 0, 0.12, 0.12, 0.026, 1)
+        section = [x * cote + y * haut for x, y in profil]
+        patine = mix(OCRE, BEURRE, 0.24)
+        for i, point in enumerate(section):
+            bord = [section[i - 1], point]
+            self.face(
+                [Vector(debut) + p for p in bord] + [Vector(fin) + p for p in reversed(bord)],
+                patine if i in (1, 2, 3) else FONTE,
+            )
+
+    def pied_fonte(self, x, y, z, rayon=0.16):
+        """Socle octogonal de 24 cm, col à mi-rayon pour le fût."""
+        self.post(x, y, z, rayon, 0.08, tone(FONTE, 0.79), 8, rayon * 0.92, False)
+        self.post(x, y, z + 0.08, rayon * 0.92, 0.16, FONTE, 8, rayon * 0.5, False)
+
     def panel(self, abscisse, ordonnee, altitude, largeur, hauteur, teinte, flip=False):
         debut = xz(
             [
@@ -298,3 +329,60 @@ class Piece:
                 attr.data[indice].color = (*lin(tone(color, degrade)), 1)
         mesh.update()
         return creer_objet(name, mesh, centre, parent, coll)
+
+
+# Contours tracés sur une grille de 5 × 7. Le lettrage est incrusté dans
+# l'émail par triangulation contrainte, comme les repères des cadrans.
+LETTRES = {
+    "M": [[(0,0),(1,0),(1,5),(2.5,2.7),(4,5),(4,0),(5,0),(5,7),
+           (4,7),(2.5,4.7),(1,7),(0,7)]],
+    "P": [[(0,0),(1,0),(1,3),(4,3),(5,4),(5,6),(4,7),(0,7)],
+          [(1,4),(4,4),(4,6),(1,6)]],
+    "A": [[(0,0),(1,0),(1,2),(4,2),(4,0),(5,0),(5,6),(4,7),(1,7),(0,6)],
+          [(1,3),(4,3),(4,6),(1,6)]],
+    "S": [[(0,1),(4,1),(4,3),(1,3),(0,4),(0,6),(1,7),(5,7),
+           (5,6),(1,6),(1,4),(4,4),(5,3),(5,1),(4,0),(0,0)]],
+    "Y": [[(0,7),(1,7),(2.5,4),(4,7),(5,7),(3,3),(3,0),(2,0),(2,3)]],
+    "O": [[(1,0),(4,0),(5,1),(5,6),(4,7),(1,7),(0,6),(0,1)],
+          [(1,1),(4,1),(4,6),(1,6)]],
+    "R": [[(0,0),(1,0),(1,3),(2,3),(4,0),(5,0),(3,3),(4,3),
+           (5,4),(5,6),(4,7),(0,7)], [(1,4),(4,4),(4,6),(1,6)]],
+    "T": [[(0,7),(5,7),(5,6),(3,6),(3,0),(2,0),(2,6),(0,6)]],
+    "I": [[(2,7),(3,7),(3,0),(2,0)]],
+    "E": [[(0,7),(5,7),(5,6),(1,6),(1,4),(4,4),(4,3),(1,3),(1,1),(5,1),(5,0),(0,0)]],
+    "C": [[(5,1),(5,0),(1,0),(0,1),(0,6),(1,7),(5,7),(5,6),(1,6),(1,1)]],
+    "K": [[(0,0),(1,0),(1,3),(4,0),(5,0),(1.5,3.5),(5,7),(4,7),(1,4),(1,7),(0,7)]],
+}
+
+
+def email(piece, plan, contour, motifs, fond, dessin):
+    points, faces = [], []
+    for boucle in [contour] + motifs:
+        # Le CDT ne marque les triangles intérieurs que pour les contours
+        # antihoraires. Les évidements seront déduits par parité des couches.
+        if sum(boucle[i-1][0] * y - boucle[i-1][1] * x for i, (x, y) in enumerate(boucle)) < 0:
+            boucle = boucle[::-1]
+        faces.append(list(range(len(points), len(points) + len(boucle))))
+        points.extend(map(Vector, boucle))
+    sommets, _, triangles, _, _, origines = delaunay_2d_cdt(points, [], faces, 0, 1e-6)
+    for indices, couches in zip(triangles, origines):
+        teinte = fond if len(couches) % 2 else dessin
+        piece.face([plan(*sommets[i]) for i in indices], teinte)
+
+
+def plaque(piece, mot, plan, largeur, hauteur, cadre, fond, dessin):
+    # Le repère de la plaque est orienté côté lecteur, profondeur positive vers lui.
+    bord = rectangle_arrondi(0, 0, largeur, hauteur, hauteur * 0.21, 1)
+    champ = rectangle_arrondi(0, 0, largeur - 0.12, hauteur - 0.12, hauteur * 0.15, 1)
+    dos = [plan(x, z, -0.07) for x, z in bord]
+    chant = [plan(x, z, 0.04) for x, z in bord]
+    piece.face(dos[::-1], cadre)
+    piece.strip(dos, chant, cadre, True)
+    piece.strip(chant, [plan(x, z, 0.082) for x, z in champ], mix(OCRE, cadre, 0.43), True)
+    taille = min((largeur - 0.25) / (7 * len(mot) - 2), (hauteur - 0.22) / 7)
+    motifs = []
+    for i, lettre in enumerate(mot):
+        dx = (i - (len(mot) - 1) / 2) * 7
+        for trace in LETTRES[lettre]:
+            motifs.append([((x + dx - 2.5) * taille, (z - 3.5) * taille) for x, z in trace])
+    email(piece, lambda x, z: plan(x, z, 0.082), champ, motifs, fond, dessin)

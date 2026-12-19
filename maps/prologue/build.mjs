@@ -2,7 +2,7 @@
 // La géométrie, les couleurs de sommets cuites et le départ sont définis dans la source.
 import { fileURLToPath } from "node:url";
 import { NodeIO } from "@gltf-transform/core";
-import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
+import { ALL_EXTENSIONS, KHRMeshQuantization } from "@gltf-transform/extensions";
 import { dedup, flatten, join, quantize, unpartition, weld } from "@gltf-transform/functions";
 
 const here = (path) => fileURLToPath(new URL(path, import.meta.url));
@@ -29,8 +29,15 @@ for (const node of scene.listChildren()) {
   if (node.getExtras().collider === "none") decorations.addChild(node);
 }
 scene.addChild(decorations);
-// Couleurs sur 16 bits : elles sont linéaires, 8 bits feraient des paliers dans les ombres.
-await document.transform(join(), quantize({ quantizeNormal: 8, quantizeColor: 16 }), unpartition());
+// Après fusion, chaque lot couvre une étendue différente. Arrondir les positions
+// par lot désaligne les bords communs (marches, seuils et pièces rapportées).
+await document.transform(
+  join(),
+  quantize({ pattern: /^(NORMAL|COLOR_0)$/, quantizeNormal: 8, quantizeColor: 16 }),
+  unpartition(),
+);
+// glTF Transform 4.5.1 ne détecte pas les normales compactées si POSITION reste en flottants.
+document.createExtension(KHRMeshQuantization).setRequired(true);
 
 for (const { name, matrix, extras } of spawns) {
   scene.addChild(document.createNode(name).setMatrix(matrix).setExtras(extras));

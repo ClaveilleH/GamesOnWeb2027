@@ -34,7 +34,7 @@ On s'arrête après **3 tours** pour faire le point avant de continuer.
 
 Plafonds de la direction artistique, pour ce que le joueur voit à un moment donné :
 
-- moins de **45 000 triangles** visibles, soit 300 à 900 par pièce principale ;
+- moins de **45 000 triangles** visibles, soit 300 à 900 par pièce principale. Le prologue fait exception avec un total strictement inférieur à **100 000 triangles** pour la map entière, copies comprises, et au plus 900 par objet source ;
 - moins de **60 appels de rendu** (la salle d'arcade actuelle en fait 19) ;
 - **une seule ombre** en 1024 px (PCF doux) sur une lumière directionnelle rasante, et une lumière hémisphérique à deux tons ;
 - **pas de halo global** : un halo additif sur un plan pour le portail seulement.

@@ -7,15 +7,18 @@ blender -b --factory-startup --python-exit-code 1 -P maps/prologue/source/blende
 
 import bpy
 import numpy as np
+from math import ceil
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 
-def bvh(selection):
+def bvh(selection, decor=False):
     verts = []
     faces = []
     for objet in selection:
-        if objet.type != "MESH" or objet.get("collider") != "mesh":
+        if objet.type != "MESH" or (not decor and objet.get("collider") != "mesh"):
+            continue
+        if decor and objet.data.materials[0].name == "ciel":
             continue
         nombre = len(verts)
         verts.extend(objet.matrix_world @ direction.co for direction in objet.data.vertices)
@@ -28,7 +31,8 @@ def bvh(selection):
 def dist(tree, point, axis, sign=1):
     direction = Vector((0, 0, 0))
     direction[axis] = sign
-    return tree.ray_cast(point, direction)[3] or 999
+    distance = tree.ray_cast(point, direction)[3]
+    return 999 if distance is None else distance
 
 
 def width(tree, sonde, axis):
@@ -40,7 +44,7 @@ def check(label, value, low, high=1000):
     assert low - 0.0001 <= value <= high + 0.0001, label
 
 
-def escalier(world, abscisse, ordonnee, altitude, sign, nombre, vers_rue=False):
+def escalier(world, visible, abscisse, ordonnee, altitude, sign, nombre, vers_rue=False):
     free = []
     heights = []
     for indice in range(nombre):
@@ -52,9 +56,12 @@ def escalier(world, abscisse, ordonnee, altitude, sign, nombre, vers_rue=False):
             )
             hauteur = sonde[2] - dist(world, sonde, 2, -1)
             assert abs(hauteur - expect) < 0.001, (sonde, hauteur, expect)
+            precedente = heights[-3] if indice else altitude
+            assert 0.17 <= precedente - hauteur <= 0.23, (sonde, precedente - hauteur)
             heights.append(hauteur)
-            free.append(dist(world, sonde, 2) + 0.1)
-    check("Dernière marche", heights[-1], altitude - 0.2 * nombre, altitude - 0.2 * nombre)
+            free.append(dist(visible, sonde, 2) + 0.1)
+    bas = altitude - 0.2 * nombre
+    check("Dernière marche", heights[-1], bas, bas)
     if min(free) > 900:
         print("MESURE à ciel ouvert")
     else:
@@ -62,29 +69,86 @@ def escalier(world, abscisse, ordonnee, altitude, sign, nombre, vers_rue=False):
     print(f"MESURE {nombre} girons sondés à 3 points, pas de 0,30 m et dénivelé de 0,20 m")
 
 
+def cheminement(scene, world):
+    """Gabarit du joueur sur tout le trajet, y compris les ornements non solides."""
+    visible = bvh(scene.objects, decor=True)
+    escalier(world, visible, 40, -5.51, 6, 1, 15)
+    escalier(world, visible, 44.5, -7.67, 3, -1, 15)
+    escalier(world, visible, -7.6, 30.5, 0, -1, 12, True)
+    for y in (-13.5, 11):
+        sens = 1 if y > 0 else -1
+        trottoir = dist(world, (26.25, y - sens * 0.3, 0.25), 2, -1)
+        chaussee = dist(world, (26.25, y + sens * 0.3, 0.25), 2, -1)
+        check("Bordure de trottoir", chaussee - trottoir, 0.15, 0.15)
+    # La lacune et la surépaisseur des seuils sont contrôlées séparément.
+    for x in (10.5, 16.8, 23.2, 29.5):
+        for dx in (-0.4, 0, 0.4):
+            for h in (0.08, 0.6, 1.2, 1.8, 2.074):
+                depart = (x + dx, -1.7, 6 + h)
+                assert dist(visible, depart, 1, -1) >= 3.81, ("Sortie de rame", depart)
+    for nom, z, chemin in [
+        ("Voiture arrière", 6, [(10.5, -1.7), (16.8, -1.7)]),
+        ("Voiture avant", 6, [(23.2, -1.7), (29.5, -1.7)]),
+        ("Quai", 6, [(10.5, -5.51), (39.9, -5.51)]),
+        ("Demi-tour", 3, [(44.6, -5.51), (45.5, -5.51), (45.5, -7.67), (44.6, -7.67)]),
+        ("Rue", 0, [(39.9, -7.67), (37, -7.67), (35.3, -7.3), (33, -6.4),
+                    (30.5, -6.4), (30.5, -7.5)]),
+        ("Palier souterrain", -2.4, [(30.5, -11.3), (30.5, -12.3)]),
+    ]:
+        for a, b in zip(chemin, chemin[1:]):
+            debut, fin = Vector((*a, z)), Vector((*b, z))
+            trajet = fin - debut
+            cote = trajet.cross(Vector((0, 0, 1))).normalized()
+            pas = ceil(trajet.length / 0.1)
+            for i in range(pas + 1):
+                centre = debut.lerp(fin, i / pas)
+                for ecart in (-0.4, 0, 0.4):
+                    sonde = centre + cote * ecart + Vector((0, 0, 0.04))
+                    assert abs(dist(world, sonde, 2, -1) - 0.04) < 0.001, (nom, sonde, "sol")
+                    assert dist(visible, sonde, 2) + 0.04 >= 2.05, (nom, sonde, "hauteur")
+                for hauteur in (0.12, 0.52, 1, 1.5, 2):
+                    sonde = centre + Vector((0, 0, hauteur))
+                    for sens in (-1, 1):
+                        assert visible.ray_cast(sonde, cote * sens, 0.4)[0] is None, (nom, sonde, "largeur")
+        print(f"MESURE {nom} libre sur 0,80 × 2,05 m")
+
+    oeil = Vector((40, -7.67, 1.7))
+    # Le premier impact doit se faire sur le repère lui-même.
+    for nom, cible in [("Lanterne", (32.44, -7.6, 3.2)), ("Médaillon", (31.98, -8.48, 2.39))]:
+        visee = Vector(cible) - oeil
+        impact = visible.ray_cast(oeil, visee)[0]
+        assert impact is not None and (impact - Vector(cible)).length < 0.32, (nom, impact)
+    print("MESURE Vue dégagée depuis le pied de l’escalier")
+
+
 def parcours(scene):
-    rail = bvh([objet for objet in scene.objects if objet.users_collection[0].name.startswith("01")])
     world = bvh(scene.objects)
-    check("Largeur caisse", width(rail, (13.65, -1.7, 8.205), 1), 2.9)
+    # Au départ, le rayon de la caméra à l'épaule doit rencontrer la porte fermée
+    # aussi bien sur le joint central que dans les deux vitrages.
+    for x in (16.5, 16.8, 17.1):
+        distance = world.ray_cast((x, -1.7, 7.46), (0, 1, 0.182))[3]
+        assert distance is not None, ("Caméra hors rame", x)
+        check("Recul caméra avant obstacle", distance, 1.4, 1.6)
+    check("Largeur caisse", width(world, (13.65, -1.7, 8.205), 1), 2.9)
     check(
         "Couloir",
         min(
-            width(rail, (abscisse, -1.7, hauteur), 1)
+            width(world, (abscisse, -1.7, hauteur), 1)
             for abscisse in (12.1, 13.2, 14.4)
             for hauteur in (6.4, 6.449, 6.53, 6.82)
         ),
         1.2,
         1.53,
     )
-    check("Plafond allée", dist(rail, (13.65, -1.7, 6.05), 2) + 0.05, 2.45)
+    check("Plafond allée", dist(world, (13.65, -1.7, 6.05), 2) + 0.05, 2.45)
     for abscisse in [10.5, 16.8, 23.2, 29.5]:
         check(
             "Porte largeur",
-            min(width(rail, (abscisse, -3.212, altitude), 0) for altitude in [6.15, 7.31, 8]),
+            min(width(world, (abscisse, -3.212, altitude), 0) for altitude in [6.15, 7.31, 8]),
             1.3,
             1.52,
         )
-        check("Porte hauteur", width(rail, (abscisse, -3.212, 7), 2), 2.15, 2.31)
+        check("Porte hauteur", width(world, (abscisse, -3.212, 7), 2), 2.15, 2.31)
         check("Lacune latérale", width(world, (abscisse, -3.275, 5.85), 1), 0, 0.1)
         check(
             "Seuil",
@@ -92,16 +156,12 @@ def parcours(scene):
             0,
             0.23,
         )
-
-
-    escalier(world, 40, -5.51, 6, 1, 15)
-    escalier(world, 44.5, -7.67, 3, -1, 15)
-    escalier(world, -7.6, 30.5, 0, -1, 12, True)
     check("Largeur volée", width(world, (42.25, -5.51, 5.46), 1), 1.6, 2)
     check("Largeur trémie", width(world, (30.5, -11.7, -1.7), 0), 2.39, 2.41)
     check("Profondeur palier devant grille", dist(world, (30.5, -12.5, 0.1), 2, -1) - 0.1, 2.4, 2.4)
     for abscisse in (27.5, 28, 30):
         check("Sous tablier", dist(world, (abscisse, 0, 0.1), 2) + 0.1, 4.5, 4.8)
+    cheminement(scene, world)
 
 
 def candidats(bas, haut, indices):
@@ -207,6 +267,7 @@ if __name__ == "__main__":
     bpy.ops.import_scene.gltf(filepath=str(fichier))
     bpy.context.view_layer.update()
     verifier_faces(bpy.context.scene)
+    parcours(bpy.context.scene)
 else:
     from atelier import scene
 
